@@ -1,124 +1,233 @@
-# NLP Projects
+# YOLOv12 with Attention & Occlusion Modules for VisDrone2019
 
-A curated collection of Natural Language Processing (NLP) projects implemented in Python. These projects encompass a range of core NLP tasks—from text preprocessing and feature extraction to advanced models like sentiment analysis, summarization, and conversation agents.
+## 🚁 Overview
 
----
+This is an advanced object detection pipeline implementing **YOLOv12** with custom attention mechanisms and occlusion handling, specifically designed for aerial drone imagery using the **VisDrone2019 dataset**.
 
-## 🧠 Project Showcase
+## ✨ Key Features
 
-Each project folder contains complete code, documentation, and sample datasets. Highlighted projects include:
+- **🔍 CBAM Attention Module**: Combines channel and spatial attention for enhanced feature representation
+- **🎯 Occlusion-Aware Module**: Handles occluded objects common in aerial imagery
+- **🛡️ Robust Data Loading**: Multi-format support (VisDrone & YOLO formats) with extensive error handling
+- **📊 Advanced Loss Function**: Multi-component YOLO loss with proper weighting and stability features
+- **🚀 Modern Architecture**: SiLU activations, batch normalization, and gradient clipping
+- **📈 Comprehensive Evaluation**: NMS post-processing, visualization, and metrics calculation
+- **💾 Model Management**: Automatic checkpointing and resuming capabilities
 
-- Text classification with TF-IDF and Naive Bayes  
-- Sentiment analysis using LSTM and Transformer models  
-- Text summarization (both extractive and abstractive)  
-- Named Entity Recognition (NER) pipelines  
-- Chatbot/Conversational AI demos  
+## 🏗️ Model Architecture
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.7+  
-- pip (Python package installer)  
-- Virtual environment (recommended via `venv` or `conda`)
-
-### Installation
-
-1. **Clone the repository**  
-   ```bash
-   git clone https://github.com/imranashrafai/NLP-Projects.git
-   cd NLP-Projects
-   ```
-
-2. **Create and activate a virtual environment**  
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**  
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## 🔍 Usage
-
-Each project directory contains its own `README.md` with setup steps:
-
-- Navigate into a specific project folder, e.g., `sentiment_analysis/`
-- Review the inside documentation  
-- Run the main notebook or script, e.g.:  
-  ```bash
-  jupyter notebook sentiment_analysis.ipynb
-  ```
-
----
-
-## 🔧 Common Dependencies
-
-```txt
-nltk
-spacy
-scikit-learn
-pandas
-numpy
-tensorflow
-transformers
-jupyter
+```
+Input (416×416×3)
+    ↓
+Backbone (5-layer CNN)
+    ↓
+CBAM Attention Module
+    ↓
+Occlusion-Aware Module
+    ↓
+Feature Pyramid Network
+    ↓
+Detection Head (3 anchors per grid cell)
 ```
 
-*(Exact versions listed in `requirements.txt`.)*
+## 📋 Requirements
+
+### System Requirements
+- Python 3.8+
+- CUDA-capable GPU (recommended)
+- 8GB+ RAM
+- 10GB+ disk space
+
+### Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+## 🚀 Quick Start
+
+### 1. Installation
+```bash
+git clone <repository-url>
+cd yolov12-visdrone
+pip install -r requirements.txt
+```
+
+### 2. Data Preparation
+```bash
+# Download VisDrone2019 dataset
+# Extract to /workspace/data/visdrone/
+# Or modify Config.DATA_DIR in the script
+
+# Expected structure:
+/workspace/data/visdrone/
+├── VisDrone2019-DET-train/
+│   ├── images/
+│   └── annotations/
+├── VisDrone2019-DET-val/
+│   ├── images/
+│   └── annotations/
+└── VisDrone2019-DET-test-dev/
+    └── images/
+```
+
+### 3. Training
+```bash
+python yolov12_visdrone_fixed.py
+```
+
+### 4. Configuration
+Modify the `Config` class in the script to adjust:
+- Data paths
+- Model parameters
+- Training hyperparameters
+- Device settings
+
+## 📊 Configuration Options
+
+```python
+class Config:
+    # Data
+    DATA_DIR = "/workspace/data/visdrone"
+    
+    # Model
+    IMG_SIZE = 416
+    BATCH_SIZE = 8
+    NUM_CLASSES = 10
+    
+    # Training
+    EPOCHS = 20
+    LR = 1e-3
+    WEIGHT_DECAY = 1e-4
+    
+    # Detection
+    CONF_THRESH = 0.5
+    IOU_THRESH = 0.4
+```
+
+## 🎯 VisDrone Classes
+
+The model detects 10 object classes:
+1. Pedestrian
+2. People
+3. Bicycle
+4. Car
+5. Van
+6. Truck
+7. Tricycle
+8. Awning-tricycle
+9. Bus
+10. Motor
+
+## 📈 Training Features
+
+- **Cosine Annealing**: Learning rate scheduling
+- **Gradient Clipping**: Prevents exploding gradients
+- **Mixed Precision**: Memory efficient training
+- **Data Augmentation**: Color jittering and normalization
+- **Loss Monitoring**: Real-time loss tracking
+- **Checkpointing**: Automatic model saving
+
+## 🔧 Advanced Features
+
+### Attention Mechanism
+- **Channel Attention**: Global average/max pooling with FC layers
+- **Spatial Attention**: Spatial feature enhancement
+- **Integration**: Multiplicative attention application
+
+### Occlusion Handling
+- **Residual Connections**: Preserves information flow
+- **Dropout Regularization**: Prevents overfitting
+- **Feature Enhancement**: Improves occluded object detection
+
+### Loss Function
+- **Coordinate Loss**: MSE for bounding box regression
+- **Confidence Loss**: Binary cross-entropy for objectness
+- **Classification Loss**: Cross-entropy for multi-class prediction
+- **Balanced Weighting**: λ_coord=5.0, λ_obj=1.0, λ_noobj=0.5, λ_class=1.0
+
+## 📊 Output Files
+
+After training, the following files are generated:
+- `best_model.pth`: Best performing model
+- `checkpoint_epoch_*.pth`: Periodic checkpoints
+- `training_curves.png`: Loss curves visualization
+- `val_predictions.png`: Validation predictions
+- `test_predictions.png`: Test predictions
+
+## 🚨 Error Handling
+
+The code includes comprehensive error handling for:
+- Missing data files
+- Corrupted images
+- Invalid annotations
+- Memory issues
+- NaN/Inf losses
+- GPU/CPU compatibility
+
+## 🔬 Research Applications
+
+This implementation is suitable for:
+- **Autonomous Drones**: Real-time object detection
+- **Traffic Monitoring**: Aerial traffic analysis
+- **Urban Planning**: City infrastructure monitoring
+- **Emergency Response**: Disaster assessment
+- **Agricultural Monitoring**: Crop and livestock tracking
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📚 References
+
+- [VisDrone Dataset](http://aiskyeye.com/)
+- [YOLO: Real-Time Object Detection](https://pjreddie.com/darknet/yolo/)
+- [CBAM: Convolutional Block Attention Module](https://arxiv.org/abs/1807.06521)
+- [Feature Pyramid Networks](https://arxiv.org/abs/1612.03144)
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **CUDA Out of Memory**
+   ```python
+   # Reduce batch size
+   Config.BATCH_SIZE = 4
+   ```
+
+2. **No Ground Truth Data**
+   - Check annotation file paths
+   - Verify annotation format
+   - Ensure proper class indexing
+
+3. **Slow Training**
+   ```python
+   # Reduce image size
+   Config.IMG_SIZE = 320
+   # Reduce workers
+   num_workers = 0
+   ```
+
+4. **NaN Loss**
+   - Check data preprocessing
+   - Verify anchor sizes
+   - Adjust learning rate
+
+## 📞 Support
+
+For issues and questions:
+1. Check the troubleshooting section
+2. Review the code comments
+3. Open an issue on GitHub
+4. Contact the development team
 
 ---
 
-## 📚 NLP Workflow
-
-1. **Data Preparation** – tokenize, clean, and normalize text  
-2. **Feature Engineering** – create TF-IDF, embeddings, or sequence data  
-3. **Model Training** – apply ML (e.g., Naive Bayes) or DL (e.g., LSTM/Transformer)  
-4. **Evaluation** – measure accuracy, F1-score, ROUGE, etc.  
-5. **Visualization** – present results with plots or TensorBoard  
-6. **Deployment/Demo** – interactive notebooks or simple script-based demos
-
----
-
-## 🌱 Contributing
-
-Your contributions are welcome!
-
-1. Fork this repository  
-2. Create a new branch (`git checkout -b feature/your-feature`)  
-3. Add your project or enhancements  
-4. Commit changes (`git commit -m "Add ..."`)  
-5. Push (`git push origin feature/your-feature`)  
-6. Open a Pull Request
-
----
-
-## 📝 License
-
-This repository is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
-
-## 👤 Author
-
-**Imran Ashraf**  
-– Software Engineer and NLP enthusiast  
-– [GitHub Profile](https://github.com/imranashrafai)
-
----
-
-## 🎁 Acknowledgments
-
-- Code and inspiration from open-source NLP libraries: NLTK, spaCy, Hugging Face  
-- Learnings from online NLP courses and community tutorials  
-- Special thanks to contributors and reviewers
-
----
-
-Explore and enjoy experimenting with NLP—feel free to ask questions or suggest improvements!
+**Built with ❤️ for the Computer Vision Community**
